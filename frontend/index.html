@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vernacular Content Preview & Edit - Hyperlocal PromoPulse</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --panel-bg: rgba(17, 24, 39, 0.6);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-hover-bg: rgba(255, 255, 255, 0.07);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(139, 92, 246, 0.5);
+      --text-color: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #ec4899 100%);
+      --emerald-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --accent-color: #a78bfa;
+      --success-color: #10b981;
+      --error-color: #ef4444;
+      --warning-color: #f59e0b;
+      --font-outfit: 'Outfit', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+      --shadow-glow: 0 8px 32px 0 rgba(139, 92, 246, 0.15);
+      --shadow-glow-success: 0 8px 32px 0 rgba(16, 185, 129, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(124, 58, 237, 0.12) 0px, transparent 50%),
+        radial-gradient(at 90% 90%, rgba(219, 39, 119, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(15, 23, 42, 1) 0px, transparent 80%);
+      font-family: var(--font-inter);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      background-color: rgba(11, 15, 25, 0.7);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      background: var(--primary-gradient);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-outfit);
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: white;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    }
+
+    .logo-text {
+      font-family: var(--font-outfit);
+      font-weight: 700;
+      font-size: 1.25rem;
+      background: linear-gradient(to right, #ffffff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 2rem;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--success-color);
+      box-shadow: 0 0 8px var(--success-color);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+    }
+
+    /* Configuration Panel (Left Sidebar) */
+    .config-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      height: fit-content;
+    }
+
+    .panel-title {
+      font-family: var(--font-outfit);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    textarea, select, input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      color: var(--text-color);
+      font-family: var(--font-inter);
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      width: 100%;
+    }
+
+    textarea:focus, select:focus, input:focus {
+      outline: none;
+      border-color: var(--border-active);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.5;
+    }
+
+    .campaign-type-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .type-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: var(--font-outfit);
+      font-weight: 500;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .type-btn.active {
+      background: var(--primary-gradient);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(217, 70, 239, 0.35);
+    }
+
+    .type-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-color);
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .slider-val {
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      color: var(--accent-color);
+      font-size: 1.1rem;
+      min-width: 1.5rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      padding: 0;
+      border: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #a78bfa;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .generate-btn {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(139, 92, 246, 0.45);
+    }
+
+    .generate-btn:active {
+      transform: translateY(0);
+    }
+
+    .generate-btn:disabled {
+      background: var(--border-color);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .export-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.85rem;
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      width: 100%;
+    }
+
+    .export-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .export-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .export-btn:disabled {
+      background: var(--border-color);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Right Preview Area */
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .title-group h1 {
+      font-family: var(--font-outfit);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badge-source {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #c084fc;
+      padding: 0.3rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    /* Cards Grid */
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      min-height: 350px;
+    }
+
+    .placeholder-view {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.015);
+      border: 2px dashed var(--border-color);
+      border-radius: 1rem;
+      padding: 4rem;
+      color: var(--text-muted);
+      gap: 1rem;
+    }
+
+    .placeholder-icon {
+      font-size: 3rem;
+      opacity: 0.5;
+      animation: hoverFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes hoverFloat {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* Variant Card */
+    .variant-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.4s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .variant-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .variant-card:hover {
+      background: var(--card-hover-bg);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-4px);
+    }
+
+    .variant-card.approved {
+      border-color: var(--success-color);
+      box-shadow: var(--shadow-glow-success);
+      background: rgba(16, 185, 129, 0.03);
+    }
+
+    .variant-card.approved::before {
+      background: var(--emerald-gradient);
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .variant-num {
+      font-family: var(--font-outfit);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .character-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .editor-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .message-editor {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.85rem;
+      color: var(--text-color);
+      font-family: var(--font-inter);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      width: 100%;
+      height: 160px;
+      resize: none;
+      transition: all 0.25s ease;
+    }
+
+    .message-editor:focus {
+      outline: none;
+      border-color: var(--border-active);
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .approve-card-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .approve-card-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .variant-card.approved .approve-card-btn {
+      background: var(--emerald-gradient);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .approved-badge {
+      display: none;
+      background: var(--success-color);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .variant-card.approved .approved-badge {
+      display: inline-block;
+    }
+
+    /* Logs & Approval Banner */
+    .status-banner {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      display: none;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .banner-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--success-color);
+      font-size: 1.25rem;
+    }
+
+    .banner-text h3 {
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .banner-text p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.5rem 1rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top: 2px solid white;
+      border-radius: 50%;
+      width: 1.25rem;
+      height: 1.25rem;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--success-color);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      color: var(--success-color);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">P</div>
+      <div class="logo-text">PromoPulse Dashboard</div>
+    </div>
+    <div class="app-status">
+      <div class="status-dot"></div>
+      <span>Campaign Hub Connected</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Configuration Sidebar -->
+    <section class="config-panel">
+      <div>
+        <h2 class="panel-title">💡 Campaign Specs</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Input brief details to generate custom localized variants.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="campaign-brief">Campaign Brief</label>
+        <textarea id="campaign-brief" placeholder="Describe the campaign parameters, brand, products, and special offers...">Get 20% off on fresh local cow ghee from Krishna Dairy this weekend! Limited stock available.</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="target-language">Target Language</label>
+        <select id="target-language">
+          <option value="Hindi" selected>Hindi (हिंदी)</option>
+          <option value="Tamil">Tamil (தமிழ்)</option>
+          <option value="Telugu">Telugu (తెలుగు)</option>
+          <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+          <option value="Bengali">Bengali (বাংলা)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Campaign Objective</label>
+        <div class="campaign-type-group">
+          <button type="button" class="type-btn active" data-type="offer">Offer / Sale</button>
+          <button type="button" class="type-btn" data-type="product_launch">Launch</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="variant-count">Number of Variants</label>
+        <div class="slider-container">
+          <input type="range" id="variant-count" min="2" max="5" value="3">
+          <span class="slider-val" id="count-display">3</span>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generate-btn">
+        <span class="spinner" id="btn-spinner"></span>
+        <span id="btn-text">Generate Vernacular Copy</span>
+      </button>
+
+      <button class="export-btn" id="export-btn">
+        <span class="spinner" id="export-spinner" style="display:none; border-top-color: var(--text-color); width: 1rem; height: 1rem; margin-right: 0.5rem;"></span>
+        <span id="export-text">📊 Export Segments to Sheets</span>
+      </button>
+    </section>
+
+    <!-- Right Workspace Area -->
+    <section class="preview-area">
+      <!-- Title -->
+      <div class="preview-header">
+        <div class="title-group">
+          <h1>Vernacular Preview & Edit</h1>
+          <p id="preview-subtitle">Preview and fine-tune AI variants, then approve the final copy for campaign use.</p>
+        </div>
+        <span class="badge-source" id="source-badge">Source: OpenAI API</span>
+      </div>
+
+      <!-- Action Confirmation Banner -->
+      <div class="status-banner" id="approval-banner">
+        <div class="banner-content">
+          <div class="banner-icon">✓</div>
+          <div class="banner-text">
+            <h3 id="approved-title">Variant Approved</h3>
+            <p id="approved-subtitle">Marked for production delivery. Locked in campaign metadata.</p>
+          </div>
+        </div>
+        <button class="copy-btn" id="copy-btn">
+          <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Code
+        </button>
+      </div>
+
+      <!-- Variants Display -->
+      <div class="variants-grid" id="variants-grid">
+        <div class="placeholder-view" id="placeholder-view">
+          <div class="placeholder-icon">✍️</div>
+          <h3>Ready to Draft Copy</h3>
+          <p>Modify specifications on the left, then click Generate to create copy variants.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">✓</span>
+    <span id="toast-message">Message copied to clipboard!</span>
+  </div>
+
+  <script>
+    // State management
+    let activeCampaignType = 'offer';
+    let currentVariants = [];
+    let approvedVariantId = null;
+
+    // Elements
+    const briefInput = document.getElementById('campaign-brief');
+    const langSelect = document.getElementById('target-language');
+    const typeButtons = document.querySelectorAll('.type-btn');
+    const countSlider = document.getElementById('variant-count');
+    const countDisplay = document.getElementById('count-display');
+    const generateBtn = document.getElementById('generate-btn');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const btnText = document.getElementById('btn-text');
+    const variantsGrid = document.getElementById('variants-grid');
+    const placeholderView = document.getElementById('placeholder-view');
+    const sourceBadge = document.getElementById('source-badge');
+    const approvalBanner = document.getElementById('approval-banner');
+    const approvedTitle = document.getElementById('approved-title');
+    const copyBtn = document.getElementById('copy-btn');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    const exportBtn = document.getElementById('export-btn');
+    const exportSpinner = document.getElementById('export-spinner');
+    const exportText = document.getElementById('export-text');
+
+    // UI Listeners
+    countSlider.addEventListener('input', (e) => {
+      countDisplay.textContent = e.target.value;
+    });
+
+    typeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCampaignType = btn.dataset.type;
+      });
+    });
+ 
+    // Export action
+    exportBtn.addEventListener('click', async () => {
+      exportBtn.disabled = true;
+      exportSpinner.style.display = 'inline-block';
+      exportText.textContent = 'Exporting...';
+
+      try {
+        const response = await fetch('/api/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          const segmentsInfo = data.data.exportedSegments
+            .map(s => `${s.segment} (${s.recordsCount})`)
+            .join(', ');
+          showToast(`Exported successfully: ${segmentsInfo}`);
+        } else {
+          throw new Error(data.error || 'Export failed');
+        }
+      } catch (err) {
+        console.error(err);
+        alert(`Export failed: ${err.message}. Please verify Google Sheet configurations.`);
+      } finally {
+        exportBtn.disabled = false;
+        exportSpinner.style.display = 'none';
+        exportText.textContent = '📊 Export Segments to Sheets';
+      }
+    });
+
+    // Generate action
+    generateBtn.addEventListener('click', async () => {
+      const brief = briefInput.value.trim();
+      const language = langSelect.value;
+      const count = parseInt(countSlider.value, 10);
+
+      if (!brief) {
+        alert('Please enter a campaign brief.');
+        return;
+      }
+
+      // Start Loading UI
+      generateBtn.disabled = true;
+      btnSpinner.style.display = 'block';
+      btnText.textContent = 'Generating copy...';
+      approvalBanner.style.display = 'none';
+      approvedVariantId = null;
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brief, language, campaignType: activeCampaignType, count })
+        });
+
+        const data = await response.json();
+
+        if (data.error && !data.variants) {
+          throw new Error(data.error);
+        }
+
+        currentVariants = data.variants;
+        displayVariants(data.variants);
+        document.getElementById('preview-subtitle').innerHTML = `Preview and fine-tune AI variants (generated in <strong>${language}</strong>), then approve the final copy for campaign use.`;
+        
+        // Show source metadata badge
+        sourceBadge.style.display = 'inline-block';
+        if (data.source === 'openai_api') {
+          sourceBadge.textContent = '⚡ Powered by GPT-4o-mini';
+          sourceBadge.style.background = 'rgba(169, 85, 247, 0.15)';
+          sourceBadge.style.color = '#c084fc';
+        } else {
+          sourceBadge.textContent = '⚙️ Using Fallback Engine';
+          sourceBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+          sourceBadge.style.color = '#fbbf24';
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert('Error generating content. Please check server logs.');
+      } finally {
+        generateBtn.disabled = false;
+        btnSpinner.style.display = 'none';
+        btnText.textContent = 'Generate Vernacular Copy';
+      }
+    });
+
+    // Display cards
+    function displayVariants(variants) {
+      variantsGrid.innerHTML = '';
+      
+      if (!variants || variants.length === 0) {
+        variantsGrid.appendChild(placeholderView);
+        return;
+      }
+
+      variants.forEach((v) => {
+        const card = document.createElement('div');
+        card.className = 'variant-card';
+        card.id = `card-${v.variantId}`;
+        card.style.animationDelay = `${(v.variantId - 1) * 0.1}s`;
+
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="variant-num">Variant #${v.variantId}</span>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span class="approved-badge">Approved</span>
+              <span class="character-count" id="count-${v.variantId}">${v.text.length} chars</span>
+            </div>
+          </div>
+          <div class="editor-wrapper">
+            <textarea class="message-editor" id="editor-${v.variantId}" placeholder="Edit your copy...">${v.text}</textarea>
+          </div>
+          <button class="approve-card-btn" onclick="approveVariant(${v.variantId})">
+            <span id="btn-icon-${v.variantId}">✓</span>
+            <span id="btn-text-${v.variantId}">Approve Variant</span>
+          </button>
+        `;
+
+        variantsGrid.appendChild(card);
+
+        // Character count updating
+        const editor = card.querySelector('.message-editor');
+        editor.addEventListener('input', (e) => {
+          document.getElementById(`count-${v.variantId}`).textContent = `${e.target.value.length} chars`;
+          // If editing the approved variant, update banner
+          if (approvedVariantId === v.variantId) {
+            updateApprovalBannerText(e.target.value);
+          }
+        });
+      });
+    }
+
+    // Approve variant action
+    async function approveVariant(variantId) {
+      const editor = document.getElementById(`editor-${variantId}`);
+      const text = editor.value.trim();
+      const brief = briefInput.value;
+      const language = langSelect.value;
+
+      try {
+        const response = await fetch('/api/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            variantId,
+            text,
+            language,
+            campaignType: activeCampaignType,
+            brief
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Remove active class from previous
+          if (approvedVariantId) {
+            const prevCard = document.getElementById(`card-${approvedVariantId}`);
+            if (prevCard) {
+              prevCard.classList.remove('approved');
+              document.getElementById(`btn-text-${approvedVariantId}`).textContent = 'Approve Variant';
+            }
+          }
+
+          // Mark current approved
+          approvedVariantId = variantId;
+          const currentCard = document.getElementById(`card-${variantId}`);
+          currentCard.classList.add('approved');
+          document.getElementById(`btn-text-${variantId}`).textContent = 'Variant Approved';
+
+          // Show confirmation banner
+          approvalBanner.style.display = 'flex';
+          updateApprovalBannerText(text);
+          
+          showToast('Campaign copy approved successfully!');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error approving variant.');
+      }
+    }
+
+    function updateApprovalBannerText(text) {
+      approvedTitle.textContent = `Approved Variant #${approvedVariantId}`;
+      approvedSubtitle.textContent = `"${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`;
+    }
+
+    // Clipboard copy action
+    copyBtn.addEventListener('click', () => {
+      if (!approvedVariantId) return;
+      const text = document.getElementById(`editor-${approvedVariantId}`).value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Message copied to clipboard!');
+      });
+    });
+
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "name": "Customer Feedback Ingestion & Automatic Language Tagging",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feedback-received",
+        "options": {}
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "webhook-trigger-id"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:5000/api/ingest-feedback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"{{ $json.body.name }}\",\n  \"phone\": \"{{ $json.body.phone }}\",\n  \"feedback\": \"{{ $json.body.feedback }}\",\n  \"neighborhood\": \"{{ $json.body.neighborhood || 'General' }}\",\n  \"status\": \"{{ $json.body.status || 'Active' }}\"\n}",
+        "options": {}
+      },
+      "name": "Forward to Ingestion API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        480,
+        300
+      ],
+      "id": "http-request-ingest-id"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Forward to Ingestion API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "id": "n8n-feedback-ingestion-workflow"
+}

@@ -1,0 +1,293 @@
+{
+  "name": "Campaign Completion & Google Sheets Sync Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": ":workflowName/campaign-completed",
+        "options": {}
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "webhook-trigger-id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.status }}",
+              "value2": "completed"
+            }
+          ]
+        }
+      },
+      "name": "Is Campaign Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ],
+      "id": "if-completed-id"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/{{ $node[\"Webhook Trigger\"].json.body.baseId || 'appBaseId' }}/{{ $node[\"Webhook Trigger\"].json.body.tableName || 'Audience' }}/{{ $node[\"Webhook Trigger\"].json.body.campaignId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableApi",
+        "options": {}
+      },
+      "name": "Fetch Campaign Sync Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        650,
+        200
+      ],
+      "id": "http-fetch-status-id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combiner": "all",
+          "string": [
+            {
+              "value1": "={{ $json.fields.SyncStatus }}",
+              "operation": "notEqual",
+              "value2": "Synced"
+            },
+            {
+              "value1": "={{ $json.fields.SyncStatus }}",
+              "operation": "notEqual",
+              "value2": "Syncing"
+            }
+          ]
+        }
+      },
+      "name": "Is Already Synced or Syncing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        850,
+        200
+      ],
+      "id": "if-not-synced-id"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.airtable.com/v0/{{ $node[\"Webhook Trigger\"].json.body.baseId || 'appBaseId' }}/{{ $node[\"Webhook Trigger\"].json.body.tableName || 'Audience' }}/{{ $node[\"Webhook Trigger\"].json.body.campaignId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields.SyncStatus",
+              "value": "Syncing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Lock: Set Status Syncing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1050,
+        200
+      ],
+      "id": "http-lock-status-id"
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "operation": "append",
+        "spreadsheetId": "={{ $node[\"Webhook Trigger\"].json.body.googleSpreadsheetId || 'spreadSheetId' }}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "name": "Sync Records to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1250,
+        200
+      ],
+      "id": "gsheets-sync-id",
+      "settings": {
+        "onError": "continueRegularOutput"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.error ? 'failed' : 'success' }}",
+              "operation": "equal",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "name": "Is Sync Successful?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1450,
+        200
+      ],
+      "id": "if-sync-success-id"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.airtable.com/v0/{{ $node[\"Webhook Trigger\"].json.body.baseId || 'appBaseId' }}/{{ $node[\"Webhook Trigger\"].json.body.tableName || 'Audience' }}/{{ $node[\"Webhook Trigger\"].json.body.campaignId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields.SyncStatus",
+              "value": "Synced"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Unlock: Set Status Synced",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1680,
+        100
+      ],
+      "id": "http-unlock-status-id"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.airtable.com/v0/{{ $node[\"Webhook Trigger\"].json.body.baseId || 'appBaseId' }}/{{ $node[\"Webhook Trigger\"].json.body.tableName || 'Audience' }}/{{ $node[\"Webhook Trigger\"].json.body.campaignId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields.SyncStatus",
+              "value": "Failed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Unlock: Set Status Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1680,
+        300
+      ],
+      "id": "http-fail-status-id"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is Campaign Completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Campaign Completed?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Campaign Sync Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Campaign Sync Status": {
+      "main": [
+        [
+          {
+            "node": "Is Already Synced or Syncing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Already Synced or Syncing?": {
+      "main": [
+        [
+          {
+            "node": "Lock: Set Status Syncing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock: Set Status Syncing": {
+      "main": [
+        [
+          {
+            "node": "Sync Records to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync Records to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Is Sync Successful?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Sync Successful?": {
+      "main": [
+        [
+          {
+            "node": "Unlock: Set Status Synced",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unlock: Set Status Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "f90df4be-cc53-4702-8f9f-5c24b2be7945",
+  "id": "n8n-completion-workflow"
+}

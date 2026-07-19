@@ -1,0 +1,17 @@
+{
+  "name": "hyperlocal-promopulse-root",
+  "version": "1.0.0",
+  "description": "Root package.json to manage backend and frontend workflows",
+  "scripts": {
+    "start": "npm start --prefix backend",
+    "test": "npm test --prefix backend",
+    "postinstall": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "verify-airtable": "npm run verify-airtable --prefix backend",
+    "verify-segmentation": "npm run verify-segmentation --prefix backend",
+    "verify-sheets": "npm run verify-sheets --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
